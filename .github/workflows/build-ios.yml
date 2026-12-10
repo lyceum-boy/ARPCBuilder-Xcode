@@ -16,6 +16,27 @@ jobs:
         with:
           lfs: true
 
+      - name: Restore large Unity resource
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git lfs pull
+
+          cat Data/sharedassets1.assets.resS.part-* \
+            > Data/sharedassets1.assets.resS
+
+          EXPECTED="$(cat Data/sharedassets1.assets.resS.sha256)"
+          ACTUAL="$(shasum -a 256 Data/sharedassets1.assets.resS | awk '{print $1}')"
+
+          if [ "$EXPECTED" != "$ACTUAL" ]; then
+            echo "ERROR: Unity resource checksum mismatch"
+            exit 1
+          fi
+
+          echo "Unity resource restored successfully"
+          ls -lh Data/sharedassets1.assets.resS
+
       - name: Show Xcode version
         run: xcodebuild -version
 
